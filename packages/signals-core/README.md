@@ -96,6 +96,7 @@ In BDP mode the core fetches a short-lived access token from the Console and ref
 | `getServiceAttributes` | The attributes a service exposes for one user. |
 | `getGroupAttributes` | Selected attributes from a versioned attribute group for one user. |
 | `getBatchServiceAttributes` | Service attributes for many users in a single request, one value per identifier, in order. |
+| `getBatchGroupAttributes` | Selected attributes from a versioned attribute group for many users in a single request, one value per identifier, in order. |
 | `getAgenticContext` | Recent event context for a user, as structured JSON or a natural-language narrative. |
 
 See the [`@snowplow/signals-node` README][node-npm-url] for examples of each method.

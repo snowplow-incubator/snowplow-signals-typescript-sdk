@@ -129,6 +129,21 @@ const attributes = await signals.getBatchServiceAttributes({
 });
 ```
 
+To read from an attribute group for many users, use `getBatchGroupAttributes`. Each attribute maps to an array with one value per identifier, in order, and `null` where there is no data. List-valued attributes stay lists, even with one element. The API accepts up to 100 identifiers per request, so split larger sets into chunks.
+
+```ts
+const attributes = await signals.getBatchGroupAttributes({
+  name: "ecommerce",
+  version: 1,
+  attribute_key: "domain_sessionid",
+  identifiers: [
+    "e24d3aaa-160e-40de-a569-1580fb3ad6d7",
+    "b24d3aaa-160e-40de-a569-1580fb3ad6d8",
+  ],
+  attributes: ["unique_product_names", "add_to_cart_events_count"],
+});
+```
+
 ## Agentic context
 
 Fetch the recent event context for a user, ready to hand to an LLM or agent. Ask for structured JSON, or a natural-language narrative.

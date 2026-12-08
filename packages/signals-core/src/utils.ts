@@ -66,6 +66,23 @@ export function formatGetBatchAttributesResponse(
   return result;
 }
 
+/**
+ * Maps a multi-identifier response to one array per attribute, holding one
+ * value per identifier in request order. Values are kept as they are, so a
+ * list-valued attribute stays a list even when it has a single element.
+ * A non-array value is wrapped as `[value]`.
+ */
+export function formatGetBatchGroupAttributesResponse(
+  response: GetAttributesResponse
+): Record<string, unknown[]> {
+  const result: Record<string, unknown[]> = {};
+  for (const key in response) {
+    const value = response[key];
+    result[key] = Array.isArray(value) ? value : [value];
+  }
+  return result;
+}
+
 export function getOnlineAttributesApiAttributeKey({
   attribute_key,
   identifier,

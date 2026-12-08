@@ -4,6 +4,7 @@ import type { AgenticContextResponse } from "./models/AgenticContextResponse";
 import type { PredictiveAttributeScore } from "./models/PredictiveAttributeScore";
 import type {
   GetAgenticContextRequest,
+  GetBatchGroupAttributesRequest,
   GetBatchServiceAttributesRequest,
   GetServiceAttributesRequest,
   GetGroupAttributesRequest,
@@ -20,6 +21,7 @@ import {
 import {
   formatGetAttributesResponse,
   formatGetBatchAttributesResponse,
+  formatGetBatchGroupAttributesResponse,
   formatVersionedGroupAttributes,
   getOnlineAttributesApiAttributeKey,
   isJwtExpired,
@@ -154,6 +156,35 @@ export abstract class SignalsCore {
       attributes: versionedAttributes,
       attribute_keys: getOnlineAttributesApiAttributeKey(groupAttributes),
     });
+  }
+
+  /**
+   * Reads attributes from a versioned attribute group for many identifiers of
+   * the same attribute key in a single request.
+   *
+   * Returns one array per attribute, with one value per identifier in the
+   * order of `identifiers`, and `null` where there is no data for an
+   * identifier. Values are returned as the API sends them: a list-valued
+   * attribute stays a list, even with a single element.
+   *
+   * The API accepts at most 100 identifiers per request. This method sends
+   * them all in one request, so split larger sets into chunks before calling.
+   */
+  async getBatchGroupAttributes(
+    groupAttributes: GetBatchGroupAttributesRequest
+  ): Promise<Record<string, unknown[]>> {
+    const versionedAttributes = formatVersionedGroupAttributes({
+      attributes: groupAttributes.attributes,
+      groupName: groupAttributes.name,
+      groupVersion: groupAttributes.version,
+    });
+    const result = await this._getOnlineAttributesRequest({
+      attributes: versionedAttributes,
+      attribute_keys: {
+        [groupAttributes.attribute_key]: groupAttributes.identifiers,
+      },
+    });
+    return formatGetBatchGroupAttributesResponse(result);
   }
 
   async getAgenticContext(

@@ -10,6 +10,7 @@ export type {
   SignalsFetchResponse,
   GetServiceAttributesRequest,
   GetGroupAttributesRequest,
+  GetBatchGroupAttributesRequest,
   GetBatchServiceAttributesRequest,
   GetAgenticContextRequest,
   AgenticContextFormat,

@@ -369,6 +369,89 @@ describe("SignalsCore", () => {
     });
   });
 
+  describe("getBatchGroupAttributes", () => {
+    const newSignalsCore = () =>
+      new TestSignalsCore({
+        baseUrl: "https://api.example.com",
+        sandboxToken: "test-token",
+      });
+
+    const mockJson = (signalsCore: TestSignalsCore, body: unknown, status = 200) => {
+      const mockFetch = jest.fn().mockResolvedValue({
+        status,
+        json: jest.fn().mockResolvedValue(body),
+        text: jest.fn().mockResolvedValue(JSON.stringify(body)),
+      });
+      signalsCore.mockFetch = mockFetch;
+      return mockFetch;
+    };
+
+    it("posts versioned group attributes with all identifiers under the attribute key", async () => {
+      const signalsCore = newSignalsCore();
+      const mockFetch = mockJson(signalsCore, {});
+
+      await signalsCore.getBatchGroupAttributes({
+        name: "ecommerce",
+        version: 2,
+        attributes: ["unique_product_names", "add_to_cart_events_count"],
+        attribute_key: "domain_sessionid",
+        identifiers: ["sid-1", "sid-2", "sid-3"],
+      });
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      const [url, options] = mockFetch.mock.calls[0];
+      expect(url).toBe("https://api.example.com/api/v1/get-online-attributes");
+      expect(options.method).toBe("POST");
+      expect(options.headers.Authorization).toBe("Bearer test-token");
+      expect(JSON.parse(options.body)).toStrictEqual({
+        attributes: [
+          "ecommerce_v2:unique_product_names",
+          "ecommerce_v2:add_to_cart_events_count",
+        ],
+        attribute_keys: { domain_sessionid: ["sid-1", "sid-2", "sid-3"] },
+      });
+    });
+
+    it("returns one value per identifier in order and keeps one-element lists as lists", async () => {
+      const signalsCore = newSignalsCore();
+      mockJson(signalsCore, {
+        domain_sessionid: ["sid-1", "sid-2", "sid-3"],
+        unique_product_names: [["a"], ["a", "b"], null],
+        add_to_cart_events_count: [1, null, 4],
+      });
+
+      const result = await signalsCore.getBatchGroupAttributes({
+        name: "ecommerce",
+        version: 2,
+        attributes: ["unique_product_names", "add_to_cart_events_count"],
+        attribute_key: "domain_sessionid",
+        identifiers: ["sid-1", "sid-2", "sid-3"],
+      });
+
+      expect(result).toStrictEqual({
+        domain_sessionid: ["sid-1", "sid-2", "sid-3"],
+        unique_product_names: [["a"], ["a", "b"], null],
+        add_to_cart_events_count: [1, null, 4],
+      });
+    });
+
+    it("throws SignalsAPIError on an error response", async () => {
+      const signalsCore = newSignalsCore();
+      mockJson(signalsCore, { message: "Too many requests" }, 429);
+
+      const request = signalsCore.getBatchGroupAttributes({
+        name: "ecommerce",
+        version: 2,
+        attributes: ["unique_product_names"],
+        attribute_key: "domain_sessionid",
+        identifiers: ["sid-1"],
+      });
+
+      await expect(request).rejects.toBeInstanceOf(SignalsAPIError);
+      await expect(request).rejects.toMatchObject({ status: 429 });
+    });
+  });
+
   describe("getPredictiveAttributeScore", () => {
     const newSignalsCore = () =>
       new TestSignalsCore({
