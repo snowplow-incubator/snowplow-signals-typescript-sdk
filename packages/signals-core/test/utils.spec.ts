@@ -3,6 +3,7 @@ import {
   getOnlineAttributesApiAttributeKey,
   formatGetAttributesResponse,
   formatGetBatchAttributesResponse,
+  formatGetBatchGroupAttributesResponse,
   isJwtExpired,
 } from "../src/utils";
 
@@ -94,6 +95,31 @@ describe("core utils", () => {
       brand_names_viewed: [["Lib Tech", "Gnu", "Korua", "K2"], null],
       count_size_switched: [null, null],
       unique_sizes_switched: [null, null],
+    });
+  });
+
+  test("formatGetBatchGroupAttributesResponse keeps values as the API sends them", () => {
+    const response = {
+      domain_sessionid: ["sid-1", "sid-2"],
+      unique_product_names: [["Manifest"], ["Manifest", "Gnu"]],
+      brands_viewed: [[], null],
+      add_to_cart_events_count: [1, null],
+    };
+    const result = formatGetBatchGroupAttributesResponse(response);
+    expect(result).toStrictEqual({
+      domain_sessionid: ["sid-1", "sid-2"],
+      unique_product_names: [["Manifest"], ["Manifest", "Gnu"]],
+      brands_viewed: [[], null],
+      add_to_cart_events_count: [1, null],
+    });
+  });
+
+  test("formatGetBatchGroupAttributesResponse wraps a non-array value", () => {
+    const response = { add_to_cart_events_count: 3 } as unknown as Parameters<
+      typeof formatGetBatchGroupAttributesResponse
+    >[0];
+    expect(formatGetBatchGroupAttributesResponse(response)).toStrictEqual({
+      add_to_cart_events_count: [3],
     });
   });
 });

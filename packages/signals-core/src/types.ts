@@ -22,6 +22,14 @@ export type GetGroupAttributesRequest = IdentifierSpecification & {
   attributes: NonEmptyArray<string>;
 };
 
+export type GetBatchGroupAttributesRequest = {
+  name: string;
+  version: number;
+  attributes: NonEmptyArray<string>;
+  attribute_key: string | SnowplowStandardAttributeKeys;
+  identifiers: NonEmptyArray<string>;
+};
+
 export type GetBatchServiceAttributesRequest = {
   identifiers: NonEmptyArray<string>;
   name: string;

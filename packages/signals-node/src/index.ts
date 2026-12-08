@@ -3,6 +3,7 @@ export { SnowplowStandardAttributeKeys } from "@snowplow/signals-core";
 export type {
   GetServiceAttributesRequest,
   GetGroupAttributesRequest,
+  GetBatchGroupAttributesRequest,
   GetBatchServiceAttributesRequest,
   GetAgenticContextRequest,
   AgenticContextFormat,
