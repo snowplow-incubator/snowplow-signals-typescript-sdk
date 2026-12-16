@@ -55,7 +55,7 @@ Every feature/fix etc. will be targeting main as the merge target. As soon as th
    - Verify changelog reflects real user-facing changes
    - Ensure no missing or duplicate entries
 4. Approve and merge the Version PR into `main`
-5. CI/CD will automatically publish the SDK package (npm)
+5. In the **Release** workflow run, have a reviewer other than the person who merged approve the `release` deployment. The SDK packages are then published to npm
 6. Verify that tag and release are automatically created matching the version
 7. Announce the release in `#releases` Slack channel
 
