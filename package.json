@@ -9,7 +9,6 @@
     "prepare": "npm run build --workspaces",
     "build": "npm run clean:all && npm run build --workspaces",
     "changeset": "changeset",
-    "changesets-release": "npm run build && npm run changeset publish",
     "changesets-version": "npm run changeset version && npm install --package-lock-only",
     "clean:all": "rimraf packages/signals-core/dist packages/signals-node/dist"
   },
